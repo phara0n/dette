@@ -2,63 +2,56 @@
 {% block title %}{% if compensation %}Modifier la compensation{% else %}Nouvelle compensation{% endif %} — {{ friend.name }}{% endblock %}
 {% block content %}
 
-<div class="form-card">
-    <div style="margin-bottom:1.5rem;text-align:center;">
-        <span style="font-size:2rem;display:block;margin-bottom:0.2rem;">🔧</span>
-        <h1>{% if compensation %}Modifier la Compensation{% else %}Nouvelle Compensation{% endif %}</h1>
-        <p style="color:var(--text-muted);font-size:0.9rem;">
-            {% if compensation %}
-                Modifier un service ou une bricole payée pour <strong>{{ friend.name }}</strong>
-            {% else %}
-                Enregistrer un service ou une bricole payée pour <strong>{{ friend.name }}</strong>
-            {% endif %}
-        </p>
-    </div>
+<div class="form-shell">
+    <a href="{{ root_path }}/friends/{{ friend.id }}" class="back-link">
+        <svg class="icon" viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+        Retour à {{ friend.name }}
+    </a>
 
-    {% if error %}
-    <div class="alert alert-error">
-        <span>⚠️</span>
-        <div>{{ error }}</div>
-    </div>
-    {% endif %}
-
-    <form method="post" action="{% if compensation %}{{ root_path }}/friends/{{ friend.id }}/compensations/{{ compensation.id }}/edit{% else %}{{ root_path }}/friends/{{ friend.id }}/compensations{% endif %}">
-        <!-- Qui a rendu le service -->
-        <div class="form-group">
-            <label class="form-label">Qui a rendu le service / payé ?</label>
-            <div class="segmented-control">
-                <input type="radio" id="borrower-mehdi" name="borrower" value="Mehdi" {% if not compensation or compensation.borrower == 'Mehdi' %}checked{% endif %}>
-                <label for="borrower-mehdi">Mehdi</label>
-                
-                <input type="radio" id="borrower-faycal" name="borrower" value="Faycal" {% if compensation and compensation.borrower == 'Faycal' %}checked{% endif %}>
-                <label for="borrower-faycal">Faycal</label>
+    <div class="form-card">
+        <div class="form-header">
+            <div class="form-header-icon badge-compensation" aria-hidden="true">
+                <svg class="icon icon-lg" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+            </div>
+            <div>
+                <h1>{% if compensation %}Modifier la compensation{% else %}Nouvelle compensation{% endif %}</h1>
+                <p>{% if compensation %}Modifier un service{% else %}Enregistrer un service{% endif %} payé pour <strong>{{ friend.name }}</strong></p>
             </div>
         </div>
 
-        <!-- Description -->
-        <div class="form-group">
-            <label class="form-label" for="description">Description du service</label>
-            <input type="text" id="description" name="description" class="form-input" placeholder="Ex: Réparation PC, courses supermarché..." value="{{ compensation.description if compensation else '' }}" required autofocus>
-        </div>
+        <form method="post" action="{% if compensation %}{{ root_path }}/friends/{{ friend.id }}/compensations/{{ compensation.id }}/edit{% else %}{{ root_path }}/friends/{{ friend.id }}/compensations{% endif %}">
+            <div class="form-group">
+                <label class="form-label">Qui a rendu le service / payé ?</label>
+                <div class="segmented-control">
+                    <input type="radio" id="borrower-mehdi" name="borrower" value="Mehdi" {% if not compensation or compensation.borrower == 'Mehdi' %}checked{% endif %}>
+                    <label for="borrower-mehdi">Mehdi</label>
 
-        <!-- Montant TND -->
-        <div class="form-group">
-            <label class="form-label" for="amount_tnd">Valeur du service (en TND)</label>
-            <input type="number" id="amount_tnd" name="amount_tnd" class="form-input" step="0.001" min="0.001" placeholder="Ex: 45.000" value="{{ compensation.amount_tnd if compensation else '' }}" required style="font-family:var(--font-mono);">
-        </div>
+                    <input type="radio" id="borrower-faycal" name="borrower" value="Faycal" {% if compensation and compensation.borrower == 'Faycal' %}checked{% endif %}>
+                    <label for="borrower-faycal">Faycal</label>
+                </div>
+            </div>
 
-        <!-- Date -->
-        <div class="form-group">
-            <label class="form-label" for="compensation_date">Date</label>
-            <input type="date" id="compensation_date" name="compensation_date" class="form-input" value="{{ compensation.date if compensation else today }}" required>
-        </div>
+            <div class="form-group">
+                <label class="form-label" for="description">Description du service</label>
+                <input type="text" id="description" name="description" class="form-input" placeholder="Ex: Réparation PC, courses supermarché..." value="{{ compensation.description if compensation else '' }}" required autofocus>
+            </div>
 
-        <!-- Boutons d'action -->
-        <div style="display:flex;gap:0.75rem;margin-top:1.5rem;">
-            <button type="submit" class="btn btn-primary" style="flex:1;">{% if compensation %}Enregistrer les modifications{% else %}Enregistrer la compensation{% endif %}</button>
-            <a href="{{ root_path }}/friends/{{ friend.id }}" class="btn btn-secondary">Annuler</a>
-        </div>
-    </form>
+            <div class="form-group">
+                <label class="form-label" for="amount_tnd">Valeur du service (en TND)</label>
+                <input type="number" id="amount_tnd" name="amount_tnd" class="form-input form-input-mono" step="0.001" min="0.001" placeholder="45.000" value="{{ compensation.amount_tnd if compensation else '' }}" required>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="compensation_date">Date</label>
+                <input type="date" id="compensation_date" name="compensation_date" class="form-input form-input-mono" value="{{ compensation.date if compensation else today }}" required>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">{% if compensation %}Enregistrer les modifications{% else %}Enregistrer la compensation{% endif %}</button>
+                <a href="{{ root_path }}/friends/{{ friend.id }}" class="btn btn-secondary">Annuler</a>
+            </div>
+        </form>
+    </div>
 </div>
 
 {% endblock %}

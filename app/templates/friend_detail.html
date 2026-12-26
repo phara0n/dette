@@ -2,266 +2,326 @@
 {% block title %}{{ friend.name }} — Dette{% endblock %}
 {% block content %}
 
-<!-- Header Profil Ami -->
+<a href="{{ root_path }}/friends" class="back-link">
+    <svg class="icon" viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+    Retour aux amis
+</a>
+
 <div class="profile-header">
-    <div class="avatar">
-        {{ friend.name[0]|upper }}
-    </div>
-    <div class="profile-info">
-        <div class="profile-name" style="display:flex;align-items:center;gap:0.5rem;">
-            <span>{{ friend.name }}</span>
-            <button class="btn-icon" onclick="toggleEditName()" title="Modifier le nom" style="font-size:0.85rem;padding:0.2rem 0.4rem;">✏️</button>
+    <div class="profile-left">
+        <div class="avatar">{{ friend.name[0]|upper }}</div>
+        <div>
+            <div class="profile-name">
+                <span>{{ friend.name }}</span>
+                <button type="button" class="btn-icon" onclick="toggleEditName()" title="Modifier le nom" aria-label="Modifier le nom">
+                    <svg class="icon" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                </button>
+            </div>
+            <form id="edit-name-form" method="post" action="{{ root_path }}/friends/{{ friend.id }}/edit" class="inline-edit-form">
+                <input type="text" name="name" value="{{ friend.name }}" class="form-input" style="padding:0.35rem 0.65rem;font-size:0.85rem;max-width:200px;" required>
+                <button type="submit" class="btn btn-primary btn-sm">Enregistrer</button>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="toggleEditName()">Annuler</button>
+            </form>
+            <div class="profile-meta">Membre depuis {{ friend.created_at.strftime('%Y-%m-%d') if friend.created_at else 'longtemps' }}</div>
         </div>
-        <form id="edit-name-form" method="post" action="{{ root_path }}/friends/{{ friend.id }}/edit" style="display:none;margin-top:0.4rem;gap:0.4rem;align-items:center;">
-            <input type="text" name="name" value="{{ friend.name }}" class="form-input" style="padding:0.3rem 0.6rem;font-size:0.85rem;max-width:200px;" required>
-            <button type="submit" class="btn btn-primary btn-sm">Enregistrer</button>
-            <button type="button" class="btn btn-secondary btn-sm" onclick="toggleEditName()">Annuler</button>
-        </form>
-        <div style="font-size:0.85rem;color:var(--text-muted);margin-top:0.2rem;">Membre depuis {{ friend.created_at.strftime('%Y-%m-%d') if friend.created_at else 'longtemps' }}</div>
     </div>
-    <script>
-        function toggleEditName() {
-            const form = document.getElementById('edit-name-form');
-            if (form.style.display === 'none') {
-                form.style.display = 'flex';
-            } else {
-                form.style.display = 'none';
-            }
-        }
-    </script>
-    <div style="text-align:right;">
-        <div style="font-size:0.8rem;color:var(--text-muted);text-transform:uppercase;font-weight:600;">Solde Net Total</div>
+
+    <div class="profile-balance-wrap">
+        <div class="kpi-label">Solde net</div>
         <div class="profile-balance {% if balance > 0 %}positive{% elif balance < 0 %}negative{% else %}zero{% endif %}">
             {% if balance > 0 %}
-                +{{ "%.3f"|format(balance) }} TND
+                +{{ "%.3f"|format(balance) }}<span class="currency-unit">TND</span>
             {% elif balance < 0 %}
-                -{{ "%.3f"|format(balance|abs) }} TND
+                -{{ "%.3f"|format(balance|abs) }}<span class="currency-unit">TND</span>
             {% else %}
-                0.000 TND
+                0.000<span class="currency-unit">TND</span>
             {% endif %}
         </div>
     </div>
 </div>
 
-<!-- KPI Cards Synthese Ami -->
 <div class="grid-kpi mb-3">
     <div class="card card-kpi">
-        <div class="kpi-label">Solde Net</div>
+        <div class="kpi-top">
+            <span class="kpi-label">Statut</span>
+            <span class="kpi-icon {% if balance > 0 %}debt{% elif balance < 0 %}credit{% else %}accent{% endif %}" aria-hidden="true">
+                <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            </span>
+        </div>
         <div class="kpi-value {% if balance > 0 %}positive{% elif balance < 0 %}negative{% else %}zero{% endif %}">
             {% if balance > 0 %}
-                +{{ "%.3f"|format(balance) }} <span style="font-size:0.9rem;">TND</span>
+                +{{ "%.3f"|format(balance) }}<span class="currency-unit">TND</span>
             {% elif balance < 0 %}
-                -{{ "%.3f"|format(balance|abs) }} <span style="font-size:0.9rem;">TND</span>
+                -{{ "%.3f"|format(balance|abs) }}<span class="currency-unit">TND</span>
             {% else %}
-                0.000 <span style="font-size:0.9rem;">TND</span>
+                0.000<span class="currency-unit">TND</span>
             {% endif %}
         </div>
         <div class="kpi-sub">
             {% if balance > 0 %}
-                Vous devez de l'argent à {{ friend.name }}
+                Vous devez à {{ friend.name }}
             {% elif balance < 0 %}
-                En avance / Crédit chez {{ friend.name }}
+                En avance chez {{ friend.name }}
             {% else %}
-                Compte parfaitement équilibré
+                Compte équilibré
             {% endif %}
         </div>
     </div>
 
     <div class="card card-kpi">
-        <div class="kpi-label">Total Achats</div>
-        <div class="kpi-value positive">
-            +{{ "%.3f"|format(friend.total_purchases) }} <span style="font-size:0.9rem;">TND</span>
+        <div class="kpi-top">
+            <span class="kpi-label">Total achats</span>
+            <span class="kpi-icon debt" aria-hidden="true">
+                <svg class="icon" viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+            </span>
         </div>
-        <div class="kpi-sub">Achats effectués par {{ friend.name }}</div>
+        <div class="kpi-value positive">
+            +{{ "%.3f"|format(friend.total_purchases) }}<span class="currency-unit">TND</span>
+        </div>
+        <div class="kpi-sub">Achats payés par {{ friend.name }}</div>
     </div>
 
     <div class="card card-kpi">
-        <div class="kpi-label">Total Remboursements</div>
+        <div class="kpi-top">
+            <span class="kpi-label">Total remboursé</span>
+            <span class="kpi-icon credit" aria-hidden="true">
+                <svg class="icon" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+            </span>
+        </div>
         <div class="kpi-value negative">
-            -{{ "%.3f"|format(friend.total_repayments + friend.total_compensations) }} <span style="font-size:0.9rem;">TND</span>
+            -{{ "%.3f"|format(friend.total_repayments + friend.total_compensations) }}<span class="currency-unit">TND</span>
         </div>
         <div class="kpi-sub">Remboursements et compensations</div>
     </div>
 </div>
 
-<!-- Actions Toolbar -->
 <div class="action-toolbar">
     <a href="{{ root_path }}/friends/{{ friend.id }}/purchases/new" class="btn btn-danger">
-        <span>🛒</span> + Nouvel Achat
+        <svg class="icon" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Nouvel achat
     </a>
-    <a href="{{ root_path }}/friends/{{ friend.id }}/repayments/new" class="btn btn-primary">
-        <span>💰</span> + Remboursement
+    <a href="{{ root_path }}/friends/{{ friend.id }}/repayments/new" class="btn btn-credit">
+        <svg class="icon" viewBox="0 0 24 24"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
+        Remboursement
     </a>
     <a href="{{ root_path }}/friends/{{ friend.id }}/compensations/new" class="btn btn-secondary">
-        <span>🔧</span> + Compensation
+        <svg class="icon" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+        Compensation
     </a>
 </div>
 
-<!-- Table 1: Achats -->
-<div class="flex-between mb-1">
-    <h2>🛒 Achats <span style="font-weight:400;font-size:0.9rem;color:var(--text-muted);">(payés par {{ friend.name }})</span></h2>
-    <span class="badge badge-achat">{{ purchases|length }}</span>
+<div class="filter-tabs" role="tablist" aria-label="Filtrer les opérations">
+    <button type="button" class="filter-tab active" data-filter="all" onclick="filterSections('all', this)">
+        Tout <span class="tab-count">{{ purchases|length + compensations|length + repayments|length }}</span>
+    </button>
+    <button type="button" class="filter-tab" data-filter="purchases" onclick="filterSections('purchases', this)">
+        Achats <span class="tab-count">{{ purchases|length }}</span>
+    </button>
+    <button type="button" class="filter-tab" data-filter="repayments" onclick="filterSections('repayments', this)">
+        Remboursements <span class="tab-count">{{ repayments|length }}</span>
+    </button>
+    <button type="button" class="filter-tab" data-filter="compensations" onclick="filterSections('compensations', this)">
+        Compensations <span class="tab-count">{{ compensations|length }}</span>
+    </button>
 </div>
 
-{% if purchases %}
-<div class="table-container">
-    <table>
-        <thead>
-            <tr>
-                <th>Date</th>
-                <th>Description</th>
-                <th>Pour qui ?</th>
-                <th>Montant Devise</th>
-                <th>Montant TND</th>
-                <th class="text-right">Action</th>
-            </tr>
-        </thead>
-        <tbody>
-        {% for p in purchases %}
-            <tr>
-                <td><span class="amount" style="font-size:0.85rem;color:var(--text-muted);">{{ p.purchase_date }}</span></td>
-                <td><strong>{{ p.description }}</strong></td>
-                <td><span class="badge badge-borrower">{{ p.borrower }}</span></td>
-                <td>
-                    <span class="amount">{{ "%.2f"|format(p.amount) }} {{ p.currency }}</span>
-                    {% if p.currency != 'TND' %}
-                    {% set p_rate = p.exchange_rate.rate if p.exchange_rate else (p.amount_tnd / p.amount if p.amount > 0 else 0) %}
-                    <span class="rate-badge" title="Taux de conversion au {{ p.purchase_date }}">🔀 1 {{ p.currency }} = {{ "%.4f"|format(p_rate) }} TND</span>
-                    {% endif %}
-                </td>
-                <td><span class="amount positive">+{{ "%.3f"|format(p.amount_tnd) }} TND</span></td>
-                <td class="text-right" style="white-space:nowrap;">
-                    <a href="{{ root_path }}/friends/{{ friend.id }}/purchases/{{ p.id }}/edit" class="btn-icon" title="Modifier cet achat" style="text-decoration:none;margin-right:0.3rem;">✏️</a>
-                    <form method="post" action="{{ root_path }}/friends/{{ friend.id }}/purchases/{{ p.id }}/delete" onsubmit="return confirm('⚠️ Êtes-vous sûr de vouloir supprimer cet achat : {{ p.description }} ?\n\nCette action est irréversible.')" style="display:inline;">
-                        <button class="btn-icon" title="Supprimer cet achat">✕</button>
-                    </form>
-                </td>
-            </tr>
-        {% endfor %}
-        </tbody>
-    </table>
-</div>
-{% else %}
-<div class="card empty-state mb-3">
-    <p>Aucun achat enregistré pour {{ friend.name }}.</p>
-</div>
-{% endif %}
+<!-- Achats -->
+<section class="tx-section" data-section="purchases">
+    <div class="section-header">
+        <div class="section-title-group">
+            <h2>Achats</h2>
+            <span class="section-hint">payés par {{ friend.name }}</span>
+        </div>
+        <span class="badge badge-achat">{{ purchases|length }}</span>
+    </div>
 
-<!-- Table 2: Compensations -->
-<div class="flex-between mb-1">
-    <h2>🔧 Compensations <span style="font-weight:400;font-size:0.9rem;color:var(--text-muted);">(services rendus à {{ friend.name }})</span></h2>
-    <span class="badge badge-compensation">{{ compensations|length }}</span>
-</div>
+    {% if purchases %}
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Description</th>
+                    <th>Pour qui</th>
+                    <th>Montant devise</th>
+                    <th>Montant TND</th>
+                    <th class="text-right">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for p in purchases %}
+                <tr>
+                    <td><span class="date-cell">{{ p.purchase_date }}</span></td>
+                    <td><strong>{{ p.description }}</strong></td>
+                    <td><span class="badge badge-borrower">{{ p.borrower }}</span></td>
+                    <td>
+                        <div><span class="amount">{{ "%.2f"|format(p.amount) }} {{ p.currency }}</span></div>
+                        {% if p.currency != 'TND' %}
+                        {% set p_rate = p.exchange_rate.rate if p.exchange_rate else (p.amount_tnd / p.amount if p.amount > 0 else 0) %}
+                        <span class="rate-badge" title="Taux de conversion au {{ p.purchase_date }}">1 {{ p.currency }} = {{ "%.4f"|format(p_rate) }} TND</span>
+                        {% endif %}
+                    </td>
+                    <td><span class="amount positive">+{{ "%.3f"|format(p.amount_tnd) }}<span class="currency-unit">TND</span></span></td>
+                    <td class="text-right">
+                        <div class="cell-actions">
+                            <a href="{{ root_path }}/friends/{{ friend.id }}/purchases/{{ p.id }}/edit" class="btn-icon" title="Modifier cet achat" aria-label="Modifier cet achat">
+                                <svg class="icon" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                            </a>
+                            <form method="post" action="{{ root_path }}/friends/{{ friend.id }}/purchases/{{ p.id }}/delete" onsubmit="return confirm('⚠️ Êtes-vous sûr de vouloir supprimer cet achat : {{ p.description|e }} ?\n\nCette action est irréversible.')" style="display:inline;">
+                                <button type="submit" class="btn-icon btn-icon-danger" title="Supprimer cet achat" aria-label="Supprimer cet achat">
+                                    <svg class="icon" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="card empty-state mb-3">
+        <p>Aucun achat enregistré pour {{ friend.name }}.</p>
+    </div>
+    {% endif %}
+</section>
 
-{% if compensations %}
-<div class="table-container">
-    <table>
-        <thead>
-            <tr>
-                <th>Date</th>
-                <th>Description</th>
-                <th>Qui a aidé ?</th>
-                <th>Valeur TND</th>
-                <th class="text-right">Action</th>
-            </tr>
-        </thead>
-        <tbody>
-        {% for c in compensations %}
-            <tr>
-                <td><span class="amount" style="font-size:0.85rem;color:var(--text-muted);">{{ c.date }}</span></td>
-                <td><strong>{{ c.description }}</strong></td>
-                <td><span class="badge badge-borrower">{{ c.borrower }}</span></td>
-                <td><span class="amount negative">-{{ "%.3f"|format(c.amount_tnd) }} TND</span></td>
-                <td class="text-right" style="white-space:nowrap;">
-                    <a href="{{ root_path }}/friends/{{ friend.id }}/compensations/{{ c.id }}/edit" class="btn-icon" title="Modifier cette compensation" style="text-decoration:none;margin-right:0.3rem;">✏️</a>
-                    <form method="post" action="{{ root_path }}/friends/{{ friend.id }}/compensations/{{ c.id }}/delete" onsubmit="return confirm('⚠️ Êtes-vous sûr de vouloir supprimer cette compensation : {{ c.description }} ?\n\nCette action est irréversible.')" style="display:inline;">
-                        <button class="btn-icon" title="Supprimer cette compensation">✕</button>
-                    </form>
-                </td>
-            </tr>
-        {% endfor %}
-        </tbody>
-    </table>
-</div>
-{% else %}
-<div class="card empty-state mb-3">
-    <p>Aucune compensation enregistrée.</p>
-</div>
-{% endif %}
+<!-- Remboursements -->
+<section class="tx-section" data-section="repayments">
+    <div class="section-header">
+        <div class="section-title-group">
+            <h2>Remboursements</h2>
+            <span class="section-hint">versés à {{ friend.name }}</span>
+        </div>
+        <span class="badge badge-remboursement">{{ repayments|length }}</span>
+    </div>
 
-<!-- Table 3: Remboursements -->
-<div class="flex-between mb-1">
-    <h2>💰 Remboursements <span style="font-weight:400;font-size:0.9rem;color:var(--text-muted);">(remboursés à {{ friend.name }})</span></h2>
-    <span class="badge badge-remboursement">{{ repayments|length }}</span>
-</div>
+    {% if repayments %}
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Notes</th>
+                    <th>Payé par</th>
+                    <th>Pour</th>
+                    <th>Montant devise</th>
+                    <th>Montant TND</th>
+                    <th class="text-right">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for r in repayments %}
+                <tr>
+                    <td><span class="date-cell">{{ r.date }}</span></td>
+                    <td><strong>{{ r.notes or '—' }}</strong></td>
+                    <td><span class="badge badge-borrower">{{ r.paid_by }}</span></td>
+                    <td><span class="badge badge-borrower">{{ r.borrower }}</span></td>
+                    <td>
+                        {% if r.currency and r.amount %}
+                        <div><span class="amount">{{ "%.2f"|format(r.amount) }} {{ r.currency }}</span></div>
+                        {% if r.currency != 'TND' %}
+                        {% set r_rate = r.exchange_rate.rate if r.exchange_rate else (r.amount_tnd / r.amount if r.amount > 0 else 0) %}
+                        <span class="rate-badge" title="Taux de conversion au {{ r.date }}">1 {{ r.currency }} = {{ "%.4f"|format(r_rate) }} TND</span>
+                        {% endif %}
+                        {% else %}
+                        <span class="amount">{{ "%.3f"|format(r.amount_tnd) }} TND</span>
+                        {% endif %}
+                    </td>
+                    <td><span class="amount negative">-{{ "%.3f"|format(r.amount_tnd) }}<span class="currency-unit">TND</span></span></td>
+                    <td class="text-right">
+                        <div class="cell-actions">
+                            <a href="{{ root_path }}/friends/{{ friend.id }}/repayments/{{ r.id }}/edit" class="btn-icon" title="Modifier ce remboursement" aria-label="Modifier ce remboursement">
+                                <svg class="icon" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                            </a>
+                            <form method="post" action="{{ root_path }}/friends/{{ friend.id }}/repayments/{{ r.id }}/delete" onsubmit="return confirm('⚠️ Êtes-vous sûr de vouloir supprimer ce remboursement ?\n\nCette action est irréversible.')" style="display:inline;">
+                                <button type="submit" class="btn-icon btn-icon-danger" title="Supprimer ce remboursement" aria-label="Supprimer ce remboursement">
+                                    <svg class="icon" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="card empty-state mb-3">
+        <p>Aucun remboursement enregistré.</p>
+    </div>
+    {% endif %}
+</section>
 
-{% if repayments %}
-<div class="table-container">
-    <table>
-        <thead>
-            <tr>
-                <th>Date</th>
-                <th>Notes</th>
-                <th>Payé par</th>
-                <th>Pour</th>
-                <th>Montant Devise</th>
-                <th>Montant TND</th>
-                <th class="text-right">Action</th>
-            </tr>
-        </thead>
-        <tbody>
-        {% for r in repayments %}
-            <tr>
-                <td><span class="amount" style="font-size:0.85rem;color:var(--text-muted);">{{ r.date }}</span></td>
-                <td><strong>{{ r.notes or '—' }}</strong></td>
-                <td><span class="badge badge-borrower">{{ r.paid_by }}</span></td>
-                <td><span class="badge badge-borrower">{{ r.borrower }}</span></td>
-                <td>
-                    {% if r.currency and r.amount %}
-                    <span class="amount">{{ "%.2f"|format(r.amount) }} {{ r.currency }}</span>
-                    {% if r.currency != 'TND' %}
-                    {% set r_rate = r.exchange_rate.rate if r.exchange_rate else (r.amount_tnd / r.amount if r.amount > 0 else 0) %}
-                    <span class="rate-badge" title="Taux de conversion au {{ r.date }}">🔀 1 {{ r.currency }} = {{ "%.4f"|format(r_rate) }} TND</span>
-                    {% endif %}
-                    {% else %}
-                    <span class="amount">{{ "%.3f"|format(r.amount_tnd) }} TND</span>
-                    {% endif %}
-                </td>
-                <td><span class="amount negative">-{{ "%.3f"|format(r.amount_tnd) }} TND</span></td>
-                <td class="text-right" style="white-space:nowrap;">
-                    <a href="{{ root_path }}/friends/{{ friend.id }}/repayments/{{ r.id }}/edit" class="btn-icon" title="Modifier ce remboursement" style="text-decoration:none;margin-right:0.3rem;">✏️</a>
-                    <form method="post" action="{{ root_path }}/friends/{{ friend.id }}/repayments/{{ r.id }}/delete" onsubmit="return confirm('⚠️ Êtes-vous sûr de vouloir supprimer ce remboursement ?\n\nCette action est irréversible.')" style="display:inline;">
-                        <button class="btn-icon" title="Supprimer ce remboursement">✕</button>
-                    </form>
-                </td>
-            </tr>
-        {% endfor %}
-        </tbody>
-    </table>
-</div>
-{% else %}
-<div class="card empty-state mb-3">
-    <p>Aucun remboursement enregistré.</p>
-</div>
-{% endif %}
+<!-- Compensations -->
+<section class="tx-section" data-section="compensations">
+    <div class="section-header">
+        <div class="section-title-group">
+            <h2>Compensations</h2>
+            <span class="section-hint">services rendus à {{ friend.name }}</span>
+        </div>
+        <span class="badge badge-compensation">{{ compensations|length }}</span>
+    </div>
 
-<!-- Sommaire Financier Récapitulatif -->
+    {% if compensations %}
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Description</th>
+                    <th>Qui a aidé</th>
+                    <th>Valeur TND</th>
+                    <th class="text-right">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for c in compensations %}
+                <tr>
+                    <td><span class="date-cell">{{ c.date }}</span></td>
+                    <td><strong>{{ c.description }}</strong></td>
+                    <td><span class="badge badge-borrower">{{ c.borrower }}</span></td>
+                    <td><span class="amount negative">-{{ "%.3f"|format(c.amount_tnd) }}<span class="currency-unit">TND</span></span></td>
+                    <td class="text-right">
+                        <div class="cell-actions">
+                            <a href="{{ root_path }}/friends/{{ friend.id }}/compensations/{{ c.id }}/edit" class="btn-icon" title="Modifier cette compensation" aria-label="Modifier cette compensation">
+                                <svg class="icon" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                            </a>
+                            <form method="post" action="{{ root_path }}/friends/{{ friend.id }}/compensations/{{ c.id }}/delete" onsubmit="return confirm('⚠️ Êtes-vous sûr de vouloir supprimer cette compensation : {{ c.description|e }} ?\n\nCette action est irréversible.')" style="display:inline;">
+                                <button type="submit" class="btn-icon btn-icon-danger" title="Supprimer cette compensation" aria-label="Supprimer cette compensation">
+                                    <svg class="icon" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="card empty-state mb-3">
+        <p>Aucune compensation enregistrée.</p>
+    </div>
+    {% endif %}
+</section>
+
 <div class="summary-box">
-    <h3 style="margin-bottom:0.75rem;">Récapitulatif Financier pour {{ friend.name }}</h3>
+    <h3 class="mb-2">Récapitulatif financier — {{ friend.name }}</h3>
     <div class="summary-row">
-        <span>Total Achats</span>
+        <span>Total achats</span>
         <span class="amount positive">+{{ "%.3f"|format(friend.total_purchases) }} TND</span>
     </div>
     <div class="summary-row">
-        <span>Total Compensations</span>
-        <span class="amount negative">-{{ "%.3f"|format(friend.total_compensations) }} TND</span>
-    </div>
-    <div class="summary-row">
-        <span>Total Remboursements</span>
+        <span>Total remboursements</span>
         <span class="amount negative">-{{ "%.3f"|format(friend.total_repayments) }} TND</span>
     </div>
     <div class="summary-row">
-        <span>Solde Final Net</span>
+        <span>Total compensations</span>
+        <span class="amount negative">-{{ "%.3f"|format(friend.total_compensations) }} TND</span>
+    </div>
+    <div class="summary-row">
+        <span>Solde final net</span>
         <span class="amount {% if balance > 0 %}positive{% elif balance < 0 %}negative{% else %}zero{% endif %}">
             {% if balance > 0 %}
                 +{{ "%.3f"|format(balance) }} TND
@@ -273,5 +333,19 @@
         </span>
     </div>
 </div>
+
+<script>
+    function toggleEditName() {
+        document.getElementById('edit-name-form').classList.toggle('is-open');
+    }
+
+    function filterSections(type, btn) {
+        document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+        btn.classList.add('active');
+        document.querySelectorAll('.tx-section').forEach(sec => {
+            sec.style.display = (type === 'all' || sec.dataset.section === type) ? '' : 'none';
+        });
+    }
+</script>
 
 {% endblock %}

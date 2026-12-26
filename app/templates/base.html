@@ -4,9 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}Dette{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ root_path }}/static/style.css">
     <script>
-        // Restauration du thème sauvegardé ou détection système
         (function() {
             const savedTheme = localStorage.getItem('dette-theme');
             if (savedTheme) {
@@ -18,37 +20,51 @@
     </script>
 </head>
 <body>
-    <div class="container">
-        <header class="navbar">
+    <div class="navbar-wrap">
+        <header class="navbar container">
             <a href="{{ root_path }}/" class="navbar-brand">
-                <span class="brand-icon">💸</span>
+                <span class="brand-icon" aria-hidden="true">
+                    <svg class="icon" viewBox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                </span>
                 <span>Dette</span>
             </a>
-            <nav>
+            <nav aria-label="Navigation principale">
                 <ul class="navbar-nav">
                     <li><a href="{{ root_path }}/" class="nav-link {% if request.url.path == '/' or request.url.path == '/dette/' %}active{% endif %}">Tableau de bord</a></li>
                     <li><a href="{{ root_path }}/friends" class="nav-link {% if '/friends' in request.url.path %}active{% endif %}">Amis</a></li>
                     <li>
-                        <button class="theme-toggle" onclick="toggleTheme()" title="Changer le thème">
-                            <span id="theme-icon">🌙</span>
+                        <button type="button" class="theme-toggle" onclick="toggleTheme()" title="Changer le thème" aria-label="Changer le thème">
+                            <svg id="theme-icon-dark" class="icon" viewBox="0 0 24 24" style="display:none;"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                            <svg id="theme-icon-light" class="icon" viewBox="0 0 24 24" style="display:none;"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
                         </button>
                     </li>
                 </ul>
             </nav>
         </header>
+    </div>
 
+    <main class="container">
         {% if error %}
-        <div class="alert alert-error">
-            <span>⚠️</span>
+        <div class="alert alert-error" role="alert">
+            <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
             <div>{{ error }}</div>
         </div>
         {% endif %}
 
         {% block content %}{% endblock %}
-    </div>
+    </main>
 
     <script src="https://unpkg.com/htmx.org@2.0.2"></script>
     <script>
+        function updateThemeIcon(theme) {
+            const darkIcon = document.getElementById('theme-icon-dark');
+            const lightIcon = document.getElementById('theme-icon-light');
+            if (darkIcon && lightIcon) {
+                darkIcon.style.display = theme === 'dark' ? 'block' : 'none';
+                lightIcon.style.display = theme === 'light' ? 'block' : 'none';
+            }
+        }
+
         function toggleTheme() {
             const currentTheme = document.documentElement.getAttribute('data-theme') || 'dark';
             const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
@@ -57,16 +73,8 @@
             updateThemeIcon(newTheme);
         }
 
-        function updateThemeIcon(theme) {
-            const icon = document.getElementById('theme-icon');
-            if (icon) {
-                icon.textContent = theme === 'dark' ? '🌙' : '☀️';
-            }
-        }
-
         document.addEventListener('DOMContentLoaded', () => {
-            const theme = document.documentElement.getAttribute('data-theme') || 'dark';
-            updateThemeIcon(theme);
+            updateThemeIcon(document.documentElement.getAttribute('data-theme') || 'dark');
         });
     </script>
 </body>
